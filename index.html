@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VietSoul - Chợ Văn Hóa Số</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: VietSoul Emerald & Earth -->
+    <!-- Application Structure Plan: Cấu trúc SPA dạng E-commerce Dashboard: Header cố định, Sidebar bên trái (danh mục & lọc), Khu vực Sản phẩm chính (Marketplace Grid) và Panel chi tiết bên phải (Storytelling/Green Tag). Cấu trúc này tối ưu cho việc duyệt sản phẩm (giống chợ) và khám phá thông tin chi tiết (USP). Người dùng có thể lọc sản phẩm bằng JS, sau đó click vào sản phẩm để mở panel Chi tiết Sản phẩm độc đáo (AI Storytelling & Green Tag). -->
+    <!-- Visualization & Content Choices: Sản phẩm: Dạng thẻ (card) tiêu chuẩn. Lọc: Nút bấm (HTML/JS). Chi tiết: Sidebar động (JS) với Tabs (HTML/JS) để chuyển đổi giữa "Chuyện Nghề" (Textual Insight) và "Green Tag" (Checklist/Visual Aid). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fcfbf9; /* Light Earth Tone */
+            color: #333;
+        }
+        .text-emerald-brand { color: #134e4a; } /* Deep Emerald */
+        .bg-emerald-brand { background-color: #134e4a; }
+        .bg-emerald-accent { background-color: #d1fae5; } /* Soft Mint/Teal */
+        .shadow-custom { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(19, 78, 74, 0.15);
+        }
+        .filter-btn.active {
+            background-color: #134e4a;
+            color: white;
+            box-shadow: 0 2px 8px rgba(19, 78, 74, 0.3);
+        }
+        .tab-btn.active {
+            border-bottom: 3px solid #0d9488;
+            color: #134e4a;
+            font-weight: 600;
+        }
+        /* Chatbot Styles */
+        .chat-bubble-user {
+            background-color: #134e4a;
+            color: white;
+            border-bottom-right-radius: 0;
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+        }
+        .chat-bubble-ai {
+            background-color: #fff;
+            color: #134e4a;
+            border: 1px solid #6ee7b7;
+            border-bottom-left-radius: 0;
+            max-width: 90%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Navigation -->
+    <header class="sticky top-0 z-50 bg-white shadow-custom">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center max-w-7xl">
+            <div class="flex items-center">
+                <span class="text-3xl font-extrabold text-emerald-brand">VietSoul</span>
+                <span class="text-sm ml-2 px-2 py-1 rounded-full bg-emerald-accent text-emerald-brand font-semibold">CULTURE & GREEN COMMERCE</span>
+            </div>
+            <div class="flex items-center space-x-6">
+                <input type="text" placeholder="Tìm kiếm sản phẩm, làng nghề..." class="hidden md:block w-72 border border-gray-300 rounded-full py-2 px-4 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                <button class="text-xl text-gray-700 hover:text-emerald-brand transition duration-150" title="Giỏ hàng">🛒</button>
+                <button class="text-xl text-gray-700 hover:text-emerald-brand transition duration-150" title="Tài khoản">👤</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout (Grid: Sidebar + Marketplace) -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-7xl grid grid-cols-1 md:grid-cols-12 gap-8">
+        
+        <!-- Sidebar: Filters and Categories (Col 1-3) -->
+        <aside class="md:col-span-3 bg-white p-6 rounded-xl shadow-custom h-fit sticky top-20">
+            <h3 class="text-xl font-bold text-emerald-brand mb-4 border-b pb-2">Danh mục Văn hóa</h3>
+            <div id="filter-container" class="space-y-3">
+                <button data-filter="all" class="filter-btn active w-full text-left py-2 px-4 rounded-lg transition duration-150 hover:bg-emerald-50">Tất cả Sản phẩm</button>
+                <button data-filter="tranh" class="filter-btn w-full text-left py-2 px-4 rounded-lg transition duration-150 hover:bg-emerald-50">Tranh Dân Gian</button>
+                <button data-filter="gom" class="filter-btn w-full text-left py-2 px-4 rounded-lg transition duration-150 hover:bg-emerald-50">Gốm Sứ</button>
+                <button data-filter="lua" class="filter-btn w-full text-left py-2 px-4 rounded-lg transition duration-150 hover:bg-emerald-50">Lụa & Vải Thủ công</button>
+                <button data-filter="gift" class="filter-btn w-full text-left py-2 px-4 rounded-lg transition duration-150 hover:bg-emerald-50">Quà tặng ESG</button>
+            </div>
+            
+            <h3 class="text-xl font-bold text-emerald-brand mt-6 mb-4 border-b pb-2">Tiêu chí Lọc</h3>
+            <label class="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer hover:text-emerald-brand transition duration-150">
+                <input type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" checked>
+                <span>Chỉ hiển thị "Green Tag"</span>
+            </label>
+        </aside>
+
+        <!-- Main Marketplace Grid (Col 4-12) -->
+        <section class="md:col-span-9">
+            <h2 class="text-3xl font-bold text-emerald-brand mb-6">Marketplace: Tinh hoa Thủ công Việt</h2>
+            <p class="text-gray-600 mb-8">Khám phá các sản phẩm độc đáo từ làng nghề, mỗi món hàng đều được gắn Câu chuyện Nghệ nhân và Chứng nhận Xanh.</p>
+            
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be injected here by JavaScript -->
+            </div>
+        </section>
+    </main>
+    
+    <!-- Product Detail Sidebar (Hidden by default) -->
+    <div id="detail-sidebar" class="fixed inset-y-0 right-0 w-full md:w-1/3 bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto p-6 flex flex-col">
+        <div class="flex justify-between items-center border-b pb-4 mb-4">
+            <h3 class="text-2xl font-bold text-emerald-brand">Chi tiết Sản phẩm</h3>
+            <button id="close-sidebar-btn" class="text-2xl text-gray-500 hover:text-red-500 transition duration-150">❌</button>
+        </div>
+        
+        <div class="flex-grow">
+            <!-- Product Info -->
+            <div id="product-summary" class="mb-6">
+                <!-- Summary will be injected here -->
+            </div>
+
+            <!-- Storytelling & Green Tag Tabs (The USP) -->
+            <div class="border-t pt-4">
+                <div class="flex space-x-2 border-b">
+                    <button class="tab-btn active px-4 py-2" data-tab-content="story">Chuyện Nghề & AI Storytelling</button>
+                    <button class="tab-btn px-4 py-2" data-tab-content="green-tag">Dấu Hiệu Xanh (Green Tag)</button>
+                </div>
+                
+                <div id="story-content" class="tab-content pt-4">
+                    <h4 class="font-semibold text-xl text-emerald-700 mb-3">AI Kể Chuyện Nghệ Nhân:</h4>
+                    
+                    <!-- New Chat Interface -->
+                    <div id="chat-interface" class="bg-gray-100 h-80 rounded-lg p-3 flex flex-col shadow-inner">
+                        <div id="product-chat-window" class="flex-grow overflow-y-auto space-y-3 pr-2">
+                            <!-- Chat messages will be appended here -->
+                        </div>
+                        <div class="mt-3 flex">
+                            <input type="text" id="product-chat-input" placeholder="Hỏi AI về lịch sử hoặc nghệ nhân..." class="flex-grow border border-gray-300 rounded-full py-2 px-4 text-sm focus:ring-emerald-500 focus:border-emerald-500" disabled>
+                            <button id="product-send-btn" class="ml-2 bg-emerald-brand text-white p-2 rounded-full w-9 h-9 flex items-center justify-center hover:bg-emerald-700 disabled:opacity-50" title="Gửi câu hỏi" disabled>
+                                <span class="text-lg">↑</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="green-tag-content" class="tab-content hidden pt-4">
+                    <h4 class="font-semibold text-xl text-emerald-700 mb-3">Cam kết Bền vững (Green Tag Checklist):</h4>
+                    <ul id="green-tag-list" class="space-y-2 text-gray-700">
+                        <!-- Green Tags will be injected here -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Button -->
+        <button class="w-full bg-emerald-brand text-white font-bold py-3 rounded-full hover:bg-emerald-700 transition duration-300 mt-6 shadow-xl shadow-emerald-200">
+            Thêm vào Giỏ hàng
+        </button>
+    </div>
+
+    <script>
+        // Placeholder for user turn in script
+        const USER_TURN = 'user_turn';
+
+        // Mocked response data, keyed by product ID
+        const mockChatResponses = {
+            1: [ // Tranh Ngũ Hổ Làng Sình
+                { role: 'ai', text: 'Chào bạn, tôi là AI Hướng Dẫn của VietSoul. Tôi có thể kể cho bạn nghe về lịch sử Tranh Ngũ Hổ, ý nghĩa từng chi tiết, hoặc người nghệ nhân tạo ra nó. Bạn muốn biết gì?' },
+                { role: USER_TURN, text: 'Kể cho tôi về người nghệ nhân đi.' },
+                { role: 'ai', text: 'Tuyệt vời! Người nghệ nhân là B, người đã bảo tồn bí quyết khắc và in tranh Sình qua 5 thế hệ trong gia đình. Ông tin rằng mỗi nét chạm là một lời cầu nguyện. Dù đã 80 tuổi, ông vẫn trực tiếp giám sát việc chế tác bản in để đảm bảo độ tinh xảo.' }
+            ],
+            2: [ // Bình Gốm Hoa Sen Khảm
+                { role: 'ai', text: 'Chào bạn, chiếc bình gốm này đến từ Bát Tràng, nhưng với công thức nung đặc biệt để giảm thiểu carbon. Bạn muốn tìm hiểu về quy trình nung xanh hay ý nghĩa của họa tiết Hoa Sen?' },
+                { role: USER_TURN, text: 'Quy trình nung xanh là gì?' },
+                { role: 'ai', text: 'Quy trình Nung Xanh giảm nhiệt độ nung gốm xuống 100 độ C so với truyền thống. Điều này giúp tiết kiệm 15% năng lượng và giảm đáng kể khí thải CO2. Mặc dù tốn nhiều công sức hơn, hợp tác xã cam kết thực hiện vì trách nhiệm môi trường.' }
+            ],
+            3: [ // Khăn Lụa Vạn Phúc Nhuộm Chàm
+                 { role: 'ai', text: 'Chào bạn, đây là sản phẩm lụa Vạn Phúc nhuộm bằng phương pháp truyền thống. Bạn có muốn biết về quy trình nhuộm Chàm hay câu chuyện khởi nghiệp của người nghệ nhân trẻ?' },
+                { role: USER_TURN, text: 'Kể về câu chuyện khởi nghiệp.' },
+                { role: 'ai', text: 'Thương hiệu Sắc Việt được thành lập bởi một người con của làng Vạn Phúc, với mong muốn đưa kỹ thuật nhuộm Chàm không hóa chất lên nền tảng số. Họ đã ứng dụng công nghệ để tìm kiếm khách hàng quốc tế, nhưng vẫn giữ nguyên sự tỉ mỉ thủ công trong từng sản phẩm.' }
+            ],
+            4: [ // Bộ Quà tặng Văn hóa 'Hồn Việt'
+                { role: 'ai', text: 'Xin chào, đây là Bộ Quà Tặng ESG dành riêng cho doanh nghiệp. Chúng tôi có thể cung cấp báo cáo tác động xã hội (Social Impact Report) đi kèm với bộ quà. Bạn muốn xem báo cáo hay yêu cầu tùy chỉnh (customization)?' },
+                { role: USER_TURN, text: 'Yêu cầu tùy chỉnh.' },
+                { role: 'ai', text: 'Tuyệt vời! Chúng tôi có thể in logo doanh nghiệp bạn bằng mực sinh học lên bao bì tái chế, hoặc tùy chỉnh các sản phẩm thủ công bên trong theo chủ đề của sự kiện.' }
+            ],
+            5: [ // Đồ trang trí mây tre đan
+                { role: 'ai', text: 'Chào bạn, sản phẩm mây tre đan này đến từ Hợp tác xã Bao La. Bạn muốn biết về kỹ thuật đan thủ công hay nguồn gốc vật liệu tự nhiên của sản phẩm?' },
+                { role: USER_TURN, text: 'Nguồn gốc vật liệu tự nhiên.' },
+                { role: 'ai', text: 'Nguyên liệu mây tre được thu hoạch bền vững, phơi nắng tự nhiên thay vì tẩy trắng bằng hóa chất. Dù không có Green Tag chính thức, sản phẩm cam kết quy trình chế tác sạch và thân thiện với môi trường.' }
+            ]
+        };
+
+        // Global chat state variables
+        let currentProductChatId = null;
+        let chatHistory = {};
+
+        function addMessage(chatWindow, role, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('flex', 'space-x-3', 'mb-3');
+            
+            if (role === 'user') {
+                messageDiv.classList.add('justify-end');
+                messageDiv.innerHTML = `<div class="p-2 chat-bubble-user rounded-xl shadow-md">${text}</div>`;
+            } else {
+                messageDiv.classList.add('justify-start', 'items-start');
+                messageDiv.innerHTML = `
+                    <span class="text-xl text-emerald-brand">🤖</span>
+                    <div class="p-2 chat-bubble-ai rounded-xl shadow-md flex flex-col">
+                        <p class="font-bold mb-1 text-xs">VietSoul AI Guide</p>
+                        <p>${text}</p>
+                    </div>
+                `;
+            }
+            
+            chatWindow.appendChild(messageDiv);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function startChatSimulation(productId) {
+            const chatWindow = document.getElementById('product-chat-window');
+            const input = document.getElementById('product-chat-input');
+            const sendBtn = document.getElementById('product-send-btn');
+            
+            const currentStep = chatHistory[productId] || 0;
+            const data = mockChatResponses[productId];
+
+            if (data && currentStep < data.length) {
+                const message = data[currentStep];
+                
+                if (message.role === 'ai') {
+                    addMessage(chatWindow, 'ai', message.text);
+                    chatHistory[productId]++;
+                    input.disabled = true;
+                    sendBtn.disabled = true;
+
+                    // Schedule the next message or enable user input
+                    if (chatHistory[productId] < data.length) {
+                        const nextMessage = data[chatHistory[productId]];
+                        if (nextMessage.role === 'ai') {
+                            setTimeout(() => startChatSimulation(productId), 3000); // AI to AI
+                        } else if (nextMessage.role === USER_TURN) {
+                            setTimeout(() => {
+                                input.disabled = false;
+                                sendBtn.disabled = false;
+                                input.placeholder = "Gõ câu trả lời của bạn...";
+                                input.focus();
+                            }, 1000);
+                        }
+                    }
+                } else if (message.role === USER_TURN) {
+                    // This case is only hit if the user re-enters the tab and it's their turn
+                    input.disabled = false;
+                    sendBtn.disabled = false;
+                    input.placeholder = "Gõ câu trả lời của bạn...";
+                    input.focus();
+                }
+            } else if (data) {
+                input.placeholder = "Bạn đã khám phá hết câu chuyện này. Thêm vào giỏ hàng nhé!";
+                input.disabled = true;
+                sendBtn.disabled = true;
+                addMessage(chatWindow, 'ai', "Cảm ơn bạn đã khám phá! Câu chuyện đã kết thúc, bạn có thể tham khảo tab Green Tag hoặc tiếp tục mua hàng.");
+            }
+        }
+
+        function handleChatInput(e) {
+            const input = document.getElementById('product-chat-input');
+            const sendBtn = document.getElementById('product-send-btn');
+            const chatWindow = document.getElementById('product-chat-window');
+            const inputText = input.value.trim();
+            
+            if ((e.type === 'click' || (e.type === 'keypress' && e.key === 'Enter')) && inputText && !input.disabled) {
+                const productId = currentProductChatId;
+                const currentStep = chatHistory[productId];
+                const data = mockChatResponses[productId];
+                
+                // 1. Display user message
+                addMessage(chatWindow, 'user', inputText);
+                input.value = '';
+                
+                // 2. Advance chat step
+                input.disabled = true;
+                sendBtn.disabled = true;
+                
+                if (data && currentStep < data.length && data[currentStep].role === USER_TURN) {
+                    // Match found: advance the script step
+                    chatHistory[productId]++; 
+                    
+                } else if (currentStep === 0) {
+                     // First message, always advance to start AI script
+                    chatHistory[productId]++;
+                } 
+                
+                // 3. Trigger next AI response after a short delay
+                setTimeout(() => startChatSimulation(productId), 1500); 
+
+            }
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            /* ===== 1. MOCK DATA & STATE (Repeated for local reference) ===== */
+            const products = [
+                { id: 1, name: "Tranh Ngũ Hổ Làng Sình", price: "450.000 VNĐ", artist: "Nghệ nhân Nguyễn Văn B", category: "tranh", location: "Huế",
+                  img: "https://placehold.co/400x300/e9d5ff/8b5cf6?text=Tranh+Ng%C5%A9+H%E1%BB%95",
+                  story: "Tranh Ngũ Hổ là biểu tượng hộ mệnh của người dân Huế. Bức tranh này được khắc từ khuôn gỗ hơn 100 năm tuổi, in bằng tay với mực sinh học. Câu chuyện về người thợ B đã giữ gìn bí quyết này qua 5 thế hệ là minh chứng cho sự kiên trì với di sản văn hóa phi vật thể.",
+                  greenTags: ["Bao bì tái chế (Kraft)", "Mực in sinh học", "Giao hàng Carbon thấp (Eco-Delivery)"],
+                  isGreen: true
+                },
+                { id: 2, name: "Bình Gốm Hoa Sen Khảm", price: "890.000 VNĐ", artist: "Hợp tác xã Bát Tràng", category: "gom", location: "Hà Nội",
+                  img: "https://placehold.co/400x300/bfdbfe/3b82f6?text=G%E1%BB%91m+Hoa+Sen",
+                  story: "Bình gốm này được nung ở nhiệt độ thấp hơn tiêu chuẩn công nghiệp để giảm phát thải khí CO2, nhưng vẫn giữ được độ bền. Họa tiết Hoa Sen tượng trưng cho sự thanh khiết, được khảm thủ công tỉ mỉ trong 3 ngày.",
+                  greenTags: ["Sản xuất tiết kiệm năng lượng", "Nguyên liệu đất sét tự nhiên", "Không sử dụng chì/hóa chất độc hại"],
+                  isGreen: true
+                },
+                { id: 3, name: "Khăn Lụa Vạn Phúc Nhuộm Chàm", price: "280.000 VNĐ", artist: "Thương hiệu Sắc Việt", category: "lua", location: "Hà Nội",
+                  img: "https://placehold.co/400x300/dbeafe/1d4ed8?text=L%E1%BB%A5a+Nhu%E1%BB%99m+Ch%C3%A0m",
+                  story: "Sản phẩm sử dụng phương pháp nhuộm Chàm truyền thống, không thải hóa chất ra môi trường. Khăn lụa mềm mại, giữ ấm tốt, là món quà lý tưởng cho người thân yêu. Câu chuyện về người phụ nữ khởi nghiệp ở làng lụa Vạn Phúc trong thời đại số.",
+                  greenTags: ["Nhuộm tự nhiên (Chàm)", "Vật liệu vải lụa tơ tằm", "Bao bì giấy tái chế"],
+                  isGreen: true
+                },
+                { id: 4, name: "Bộ Quà tặng Văn hóa 'Hồn Việt'", price: "1.250.000 VNĐ", artist: "VietSoul Originals", category: "gift", location: "Đa dạng",
+                  img: "https://placehold.co/400x300/fecaca/ef4444?text=Qu%C3%A0+t%E1%BA%B7ng+ESG",
+                  story: "Bộ quà tặng được thiết kế dành riêng cho doanh nghiệp (B2B) nhằm mục đích ESG. Bao gồm một món gốm mini, một cuốn sổ tay từ giấy tái chế và một postcard Tranh Sình. Mỗi hộp quà là một thông điệp về trách nhiệm xã hội.",
+                  greenTags: ["100% vật liệu tái chế", "Sản phẩm được chứng nhận Green Tag", "Tạo sinh kế cho 3 làng nghề"],
+                  isGreen: true
+                },
+                { id: 5, name: "Đồ trang trí mây tre đan", price: "150.000 VNĐ", artist: "Hợp tác xã Bao La", category: "gom", location: "Huế",
+                  img: "https://placehold.co/400x300/d1fae5/134e4a?text=M%C3%A2y+Tre+%C4%90an",
+                  story: "Món đồ trang trí nhà cửa, sử dụng nguyên liệu mây tre đan tự nhiên, phơi nắng để tạo màu, không dùng thuốc nhuộm công nghiệp. Sản phẩm này không có Green Tag vì vận chuyển xa, nhưng nghệ nhân cam kết về nguyên liệu.",
+                  greenTags: ["Nguyên liệu mây tre tự nhiên"],
+                  isGreen: false
+                }
+            ];
+
+            let currentFilter = 'all';
+
+            /* ===== 2. DOM Elements & HANDLERS ===== */
+            const productGrid = document.getElementById('product-grid');
+            const filterContainer = document.getElementById('filter-container');
+            const detailSidebar = document.getElementById('detail-sidebar');
+            const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+            
+            const productSummary = document.getElementById('product-summary');
+            const greenTagList = document.getElementById('green-tag-list');
+
+            const tabButtons = document.querySelectorAll('#detail-sidebar .tab-btn');
+            const tabContents = document.querySelectorAll('#detail-sidebar .tab-content');
+
+            const inputElement = document.getElementById('product-chat-input');
+            const sendButton = document.getElementById('product-send-btn');
+            
+            // Attach event listeners for chat input
+            sendButton.addEventListener('click', handleChatInput);
+            inputElement.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleChatInput(e);
+                }
+            });
+
+            /* ===== 3. FUNCTIONS (Shared functions defined globally above) ===== */
+
+            function renderProducts(filter) {
+                productGrid.innerHTML = '';
+                const filteredProducts = products.filter(p => filter === 'all' || p.category === filter);
+
+                if (filteredProducts.length === 0) {
+                    productGrid.innerHTML = `<p class="text-gray-500 col-span-full">Không tìm thấy sản phẩm nào trong danh mục này.</p>`;
+                    return;
+                }
+
+                filteredProducts.forEach(product => {
+                    const card = document.createElement('div');
+                    card.classList.add('product-card', 'bg-white', 'rounded-xl', 'overflow-hidden', 'shadow-custom', 'cursor-pointer', 'transition', 'duration-300');
+                    card.setAttribute('data-id', product.id);
+                    
+                    const greenTagIcon = product.isGreen ? 
+                        `<span class="text-xs font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full absolute top-3 right-3 shadow-md">🌿 Green Tag</span>` : 
+                        `<span class="text-xs font-bold text-gray-700 bg-gray-200 px-2 py-0.5 rounded-full absolute top-3 right-3">Thủ công</span>`;
+
+                    card.innerHTML = `
+                        <div class="relative">
+                            <img src="${product.img}" alt="${product.name}" class="w-full h-48 object-cover">
+                            ${greenTagIcon}
+                        </div>
+                        <div class="p-4">
+                            <p class="text-xs text-gray-500 mb-1">${product.location} | ${product.category.toUpperCase()}</p>
+                            <h4 class="font-semibold text-lg text-emerald-brand truncate" title="${product.name}">${product.name}</h4>
+                            <p class="text-gray-800 font-bold mt-2">${product.price}</p>
+                            <p class="text-sm text-gray-600 mt-1">Nghệ nhân: ${product.artist}</p>
+                        </div>
+                    `;
+                    productGrid.appendChild(card);
+                });
+
+                // Attach event listeners to newly rendered cards
+                productGrid.querySelectorAll('.product-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const productId = parseInt(card.getAttribute('data-id'));
+                        showProductDetail(productId);
+                    });
+                });
+            }
+
+            function showProductDetail(id) {
+                const product = products.find(p => p.id === id);
+                if (!product) return;
+                
+                // 1. Update Product Summary
+                productSummary.innerHTML = `
+                    <img src="${product.img}" alt="${product.name}" class="w-full h-32 object-cover rounded-lg mb-4">
+                    <h4 class="text-xl font-bold text-emerald-brand">${product.name}</h4>
+                    <p class="text-lg font-bold text-gray-800">${product.price}</p>
+                    <p class="text-sm text-gray-500 mt-1">Nghệ nhân: ${product.artist} | ${product.location}</p>
+                `;
+
+                // 2. Update Green Tag Tab
+                greenTagList.innerHTML = product.greenTags.map(tag => 
+                    `<li class="flex items-start space-x-2">
+                        <span class="text-xl text-emerald-600">✅</span>
+                        <p>${tag}</p>
+                    </li>`
+                ).join('');
+                if (product.greenTags.length === 0) {
+                     greenTagList.innerHTML = `<li class="text-gray-500 italic">Sản phẩm này cam kết thủ công nhưng không có chứng nhận Green Tag chính thức.</li>`;
+                }
+
+                // 3. Initialize Chat Interface
+                const chatWindow = document.getElementById('product-chat-window');
+                chatWindow.innerHTML = ''; // Clear previous chat
+                currentProductChatId = id;
+                
+                // Reset chat history for the product to restart the storytelling
+                chatHistory[id] = 0;
+
+                // Start the chat simulation when the detail sidebar is shown
+                setTimeout(() => startChatSimulation(id), 500); 
+
+                // Reset tabs to default (Storytelling)
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.add('hidden'));
+                document.querySelector('[data-tab-content="story"]').classList.add('active');
+                document.getElementById('story-content').classList.remove('hidden');
+
+                // Show Sidebar
+                detailSidebar.classList.remove('translate-x-full');
+            }
+            
+            function hideProductDetail() {
+                detailSidebar.classList.add('translate-x-full');
+                currentProductChatId = null;
+            }
+
+            // Tab switching logic for the detail panel
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.getAttribute('data-tab-content');
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    document.getElementById(targetId + '-content').classList.remove('hidden');
+
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                });
+            });
+
+            // Filter functionality
+            filterContainer.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    currentFilter = button.getAttribute('data-filter');
+                    
+                    filterContainer.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    renderProducts(currentFilter);
+                    hideProductDetail();
+                });
+            });
+
+            // Close button functionality
+            closeSidebarBtn.addEventListener('click', hideProductDetail);
+
+            /* ===== 4. INITIALIZATION ===== */
+            renderProducts(currentFilter);
+        });
+    </script>
+</body>
+</html>
